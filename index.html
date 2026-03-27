@@ -1,0 +1,1279 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>High Frequency Studio | Jersey City, NJ</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+<style>
+/* DESIGN: Custom Blue/White · Bold Agency · Split Hero · Kinetic · Counter · Rounded · Wave · Dot+Ring */
+
+:root {
+  --bg: #FFFFFF;
+  --primary: #0052CC;
+  --primary-dark: #003A99;
+  --primary-light: #E8F0FF;
+  --accent: #00B4D8;
+  --accent-light: #E0F7FC;
+  --ink: #06090F;
+  --mid: #4A5568;
+  --soft-bg: #F7F9FF;
+  --border: rgba(6,9,15,0.1);
+  --dark-bg: #060B18;
+  --dark-mid: #0D1526;
+  --glow: rgba(0,82,204,0.25);
+  --glow-accent: rgba(0,180,216,0.25);
+  --radius: 16px;
+  --radius-sm: 10px;
+}
+
+*, *::before, *::after { box-sizing:border-box; margin:0; padding:0; }
+html { scroll-behavior: smooth; }
+body { font-family:'Plus Jakarta Sans',sans-serif; background:var(--bg); color:var(--ink); cursor:none; overflow-x:hidden; }
+
+/* ── CUSTOM CURSOR ── */
+#cur-dot { position:fixed; width:10px; height:10px; background:var(--primary); border-radius:50%; pointer-events:none; z-index:9999; transform:translate(-50%,-50%); transition:background .2s,transform .2s; will-change:transform; }
+#cur-ring { position:fixed; width:36px; height:36px; border:2px solid var(--primary); border-radius:50%; pointer-events:none; z-index:9998; transform:translate(-50%,-50%); transition:width .3s,height .3s,border-color .3s; will-change:transform; opacity:.7; }
+body:hover #cur-dot { }
+.cursor-hover #cur-dot { background:var(--accent); transform:translate(-50%,-50%) scale(1.8); }
+.cursor-hover #cur-ring { width:52px; height:52px; border-color:var(--accent); }
+
+/* ── LOADER ── */
+#loader { position:fixed; inset:0; z-index:10000; background:var(--dark-bg); display:flex; flex-direction:column; align-items:center; justify-content:center; gap:24px; }
+.loader-logo { display:flex; align-items:center; gap:16px; }
+.loader-logo-icon svg { width:60px; height:60px; }
+.loader-logo-text h1 { font-size:28px; font-weight:800; color:#fff; letter-spacing:-0.04em; }
+.loader-logo-text p { font-size:13px; color:rgba(255,255,255,.5); letter-spacing:.12em; text-transform:uppercase; }
+.loader-counter { font-size:96px; font-weight:800; color:var(--primary); letter-spacing:-0.06em; line-height:1; font-variant-numeric: tabular-nums; }
+.loader-bar-wrap { width:280px; height:3px; background:rgba(255,255,255,.1); border-radius:99px; overflow:hidden; }
+.loader-bar { height:100%; background:linear-gradient(90deg, var(--primary), var(--accent)); border-radius:99px; width:0%; transition:width .05s linear; }
+.loader-tagline { font-size:13px; color:rgba(255,255,255,.4); letter-spacing:.1em; text-transform:uppercase; }
+
+/* ── NAV ── */
+nav { position:fixed; top:0; left:0; right:0; z-index:1000; padding:20px 40px; display:flex; align-items:center; justify-content:space-between; transition:all .4s cubic-bezier(.16,1,.3,1); }
+nav.scrolled { background:rgba(6,9,15,.92); backdrop-filter:blur(20px); padding:14px 40px; border-bottom:1px solid rgba(255,255,255,.07); }
+.nav-logo { display:flex; align-items:center; gap:12px; text-decoration:none; }
+.nav-logo-icon { width:42px; height:42px; background:var(--primary); border-radius:10px; display:flex; align-items:center; justify-content:center; transition:transform .3s,background .3s; }
+.nav-logo-icon:hover { transform:rotate(-5deg); background:var(--accent); }
+.nav-logo-text { }
+.nav-logo-text .name { font-size:16px; font-weight:800; color:#fff; letter-spacing:-.02em; line-height:1.1; }
+.nav-logo-text .sub { font-size:10px; color:rgba(255,255,255,.5); letter-spacing:.1em; text-transform:uppercase; }
+.nav-links { display:flex; align-items:center; gap:32px; list-style:none; }
+.nav-links a { color:rgba(255,255,255,.75); text-decoration:none; font-size:14px; font-weight:500; transition:color .2s; }
+.nav-links a:hover, .nav-links a.active { color:#fff; }
+.nav-cta { background:var(--primary); color:#fff; padding:10px 22px; border-radius:99px; font-size:13px; font-weight:600; text-decoration:none; border:none; cursor:pointer; transition:all .2s; }
+.nav-cta:hover { background:var(--accent); transform:translateY(-2px); box-shadow:0 8px 24px var(--glow); }
+.nav-hamburger { display:none; flex-direction:column; gap:5px; cursor:pointer; padding:4px; }
+.nav-hamburger span { width:24px; height:2px; background:#fff; border-radius:2px; transition:.3s; }
+.nav-mobile { display:none; }
+
+/* ── PAGE SYSTEM ── */
+.page { display:none; }
+.page.on { display:block; }
+
+/* ── TRANSITION PANELS ── */
+#transition { position:fixed; inset:0; z-index:9000; pointer-events:none; }
+.t-panel { position:absolute; inset-block:0; width:34%; transform:scaleY(0); transform-origin:bottom; }
+.t-panel:nth-child(1) { left:0; background:var(--primary); }
+.t-panel:nth-child(2) { left:33%; background:var(--accent); }
+.t-panel:nth-child(3) { right:0; background:var(--dark-bg); }
+
+/* ─────────── PAGE 1: HOME ─────────── */
+/* HERO */
+.hero { min-height:100vh; background:var(--dark-bg); position:relative; display:flex; align-items:center; overflow:hidden; }
+.hero-bg { position:absolute; inset:0; }
+.hero-bg::before { content:''; position:absolute; inset:0; background: radial-gradient(ellipse 60% 80% at 70% 50%, rgba(0,82,204,.18) 0%, transparent 70%), radial-gradient(ellipse 40% 60% at 20% 80%, rgba(0,180,216,.1) 0%, transparent 60%); }
+/* dot-grid */
+.hero-bg::after { content:''; position:absolute; inset:0; background-image: radial-gradient(circle, rgba(255,255,255,.08) 1px, transparent 1px); background-size:32px 32px; }
+.hero-img { position:absolute; right:0; top:0; width:55%; height:100%; object-fit:cover; opacity:.35; }
+.hero-img-overlay { position:absolute; right:0; top:0; width:55%; height:100%; background:linear-gradient(90deg, var(--dark-bg) 0%, transparent 40%), linear-gradient(180deg, rgba(6,9,15,.5) 0%, transparent 30%, rgba(6,9,15,.5) 100%); }
+.hero-accent-shape { position:absolute; top:-80px; right:-80px; width:400px; height:400px; background:var(--primary); border-radius:50%; opacity:.08; pointer-events:none; }
+.hero-accent-shape2 { position:absolute; bottom:-120px; right:200px; width:300px; height:300px; background:var(--accent); border-radius:50%; opacity:.07; pointer-events:none; }
+.hero-content { position:relative; z-index:2; max-width:1200px; margin:0 auto; padding:160px 40px 80px; width:100%; }
+.hero-split { display:grid; grid-template-columns:1fr 1fr; gap:60px; align-items:center; }
+.hero-left { }
+.hero-eyebrow { display:inline-flex; align-items:center; gap:8px; background:rgba(0,82,204,.2); border:1px solid rgba(0,82,204,.4); padding:8px 16px; border-radius:99px; margin-bottom:24px; opacity:0; transform:translateX(-30px); }
+.live-dot { width:7px; height:7px; background:#00D46A; border-radius:50%; animation:pulse 2s infinite; }
+@keyframes pulse { 0%,100%{box-shadow:0 0 0 0 rgba(0,212,106,.4);} 50%{box-shadow:0 0 0 6px rgba(0,212,106,0);} }
+.hero-eyebrow span { font-size:12px; color:rgba(255,255,255,.8); font-weight:600; letter-spacing:.08em; text-transform:uppercase; }
+.hero-headline { font-size:clamp(44px,5.5vw,72px); font-weight:800; color:#fff; letter-spacing:-.04em; line-height:1.08; margin-bottom:24px; }
+.hero-headline .line { display:block; overflow:hidden; }
+.hero-headline .line span { display:block; transform:translateY(100%); opacity:0; }
+.hero-headline .hl { color:var(--accent); }
+.hero-sub { font-size:16px; color:rgba(255,255,255,.6); line-height:1.8; max-width:440px; margin-bottom:36px; opacity:0; transform:translateY(20px); }
+.hero-ctas { display:flex; gap:16px; flex-wrap:wrap; opacity:0; transform:translateY(20px); margin-bottom:48px; }
+.btn-primary { background:var(--primary); color:#fff; padding:14px 28px; border-radius:99px; font-size:14px; font-weight:700; text-decoration:none; transition:all .25s; display:inline-flex; align-items:center; gap:8px; border:none; cursor:pointer; }
+.btn-primary:hover { background:var(--accent); transform:translateY(-3px); box-shadow:0 12px 32px var(--glow); }
+.btn-outline { background:transparent; color:#fff; padding:14px 28px; border-radius:99px; font-size:14px; font-weight:600; text-decoration:none; border:1.5px solid rgba(255,255,255,.3); transition:all .25s; display:inline-flex; align-items:center; gap:8px; cursor:pointer; }
+.btn-outline:hover { border-color:var(--accent); color:var(--accent); transform:translateY(-3px); }
+.hero-badges { display:flex; gap:12px; flex-wrap:wrap; }
+.badge { background:rgba(255,255,255,.07); border:1px solid rgba(255,255,255,.12); padding:10px 18px; border-radius:99px; display:flex; align-items:center; gap:8px; opacity:0; transform:translateY(20px); }
+.badge-icon { font-size:16px; }
+.badge span { font-size:12px; color:rgba(255,255,255,.8); font-weight:600; }
+.hero-right { display:flex; flex-direction:column; gap:20px; align-items:flex-end; }
+.hero-studio-card { background:rgba(255,255,255,.05); border:1px solid rgba(255,255,255,.1); border-radius:var(--radius); padding:24px; width:100%; max-width:360px; backdrop-filter:blur(12px); opacity:0; transform:translateY(30px) scale(.96); }
+.studio-card-header { display:flex; align-items:center; gap:12px; margin-bottom:16px; }
+.studio-card-header .icon { width:40px; height:40px; background:var(--primary); border-radius:10px; display:flex; align-items:center; justify-content:center; font-size:18px; }
+.studio-card-header div h4 { color:#fff; font-size:14px; font-weight:700; }
+.studio-card-header div p { color:rgba(255,255,255,.5); font-size:12px; }
+.eq-bars { display:flex; align-items:flex-end; gap:4px; height:40px; }
+.eq-bar { width:6px; background:var(--primary); border-radius:3px; animation:eq .8s ease-in-out infinite alternate; }
+.eq-bar:nth-child(1){height:60%;animation-delay:0s}
+.eq-bar:nth-child(2){height:100%;animation-delay:.1s}
+.eq-bar:nth-child(3){height:45%;animation-delay:.2s}
+.eq-bar:nth-child(4){height:80%;animation-delay:.05s}
+.eq-bar:nth-child(5){height:55%;animation-delay:.15s}
+.eq-bar:nth-child(6){height:90%;animation-delay:.25s}
+.eq-bar:nth-child(7){height:40%;animation-delay:.08s}
+.eq-bar:nth-child(8){height:75%;animation-delay:.18s}
+@keyframes eq { to{height:20%; background:var(--accent);} }
+.hero-stat-card { background:var(--primary); border-radius:var(--radius); padding:20px 24px; width:100%; max-width:360px; opacity:0; transform:translateY(30px) scale(.96); }
+.hero-stat-card .big { font-size:36px; font-weight:800; color:#fff; letter-spacing:-.04em; }
+.hero-stat-card .lbl { font-size:12px; color:rgba(255,255,255,.7); letter-spacing:.06em; text-transform:uppercase; font-weight:600; }
+
+.scroll-indicator { display:flex; align-items:center; gap:10px; opacity:0; }
+.scroll-indicator .scroll-line { width:1px; height:40px; background:rgba(255,255,255,.2); position:relative; overflow:hidden; }
+.scroll-indicator .scroll-line::after { content:''; position:absolute; width:100%; height:50%; background:var(--accent); animation:scroll-down 1.6s ease-in-out infinite; }
+@keyframes scroll-down { 0%{top:-50%} 100%{top:150%} }
+.scroll-indicator span { font-size:11px; color:rgba(255,255,255,.4); letter-spacing:.1em; text-transform:uppercase; writing-mode:vertical-rl; }
+
+/* MARQUEE */
+.marquee-strip { background:var(--primary); padding:16px 0; overflow:hidden; }
+.marquee-inner { display:flex; white-space:nowrap; animation:marquee 22s linear infinite; }
+.marquee-item { font-size:14px; font-weight:600; color:#fff; padding:0 32px; letter-spacing:.06em; text-transform:uppercase; display:flex; align-items:center; gap:12px; }
+.marquee-item::after { content:'●'; color:var(--accent); font-size:8px; }
+@keyframes marquee { 0%{transform:translateX(0)} 100%{transform:translateX(-50%)} }
+
+/* ABOUT STRIP */
+.about-strip { background:var(--soft-bg); padding:100px 40px; }
+.about-inner { max-width:1200px; margin:0 auto; display:grid; grid-template-columns:1fr 1fr; gap:80px; align-items:center; }
+.about-label { font-size:11px; font-weight:700; color:var(--primary); letter-spacing:.12em; text-transform:uppercase; margin-bottom:16px; }
+.about-headline { font-size:clamp(32px,3.5vw,48px); font-weight:800; letter-spacing:-.04em; line-height:1.1; color:var(--ink); margin-bottom:20px; }
+.about-body { font-size:15px; color:var(--mid); line-height:1.8; margin-bottom:32px; }
+.about-stats { display:grid; grid-template-columns:1fr 1fr; gap:16px; }
+.about-stat { background:#fff; border-radius:var(--radius-sm); padding:16px 20px; border:1px solid var(--border); }
+.about-stat .num { font-size:28px; font-weight:800; color:var(--primary); letter-spacing:-.04em; }
+.about-stat .lbl { font-size:11px; color:var(--mid); font-weight:600; letter-spacing:.06em; text-transform:uppercase; }
+.about-photo-wrap { position:relative; }
+.about-photo { width:100%; border-radius:20px; aspect-ratio:4/3; object-fit:cover; display:block; }
+.about-float-card { position:absolute; bottom:-20px; left:-30px; background:var(--primary); color:#fff; border-radius:var(--radius); padding:20px 24px; box-shadow:0 20px 60px var(--glow); }
+.about-float-card .big { font-size:32px; font-weight:800; letter-spacing:-.04em; }
+.about-float-card .lbl { font-size:12px; opacity:.75; font-weight:600; letter-spacing:.06em; text-transform:uppercase; }
+
+/* SERVICES GRID */
+.services-section { padding:100px 40px; background:var(--bg); }
+.section-header { max-width:1200px; margin:0 auto 64px; }
+.section-label { font-size:11px; font-weight:700; color:var(--primary); letter-spacing:.12em; text-transform:uppercase; margin-bottom:12px; }
+.section-title { font-size:clamp(32px,3.5vw,48px); font-weight:800; letter-spacing:-.04em; color:var(--ink); }
+.services-grid { max-width:1200px; margin:0 auto; display:grid; grid-template-columns:repeat(3,1fr); gap:24px; }
+.svc-card { background:var(--soft-bg); border-radius:var(--radius); padding:32px; border:1.5px solid var(--border); transition:all .3s cubic-bezier(.16,1,.3,1); position:relative; overflow:hidden; cursor:pointer; }
+.svc-card::before { content:''; position:absolute; bottom:0; left:0; right:0; height:3px; background:linear-gradient(90deg, var(--primary), var(--accent)); transform:scaleX(0); transform-origin:left; transition:transform .3s; }
+.svc-card:hover { transform:translateY(-8px); border-color:var(--primary); box-shadow:0 24px 60px var(--glow); background:#fff; }
+.svc-card:hover::before { transform:scaleX(1); }
+.svc-icon { width:52px; height:52px; background:var(--primary-light); border-radius:12px; display:flex; align-items:center; justify-content:center; font-size:24px; margin-bottom:20px; transition:transform .3s; }
+.svc-card:hover .svc-icon { transform:scale(1.1) rotate(-5deg); background:var(--primary); }
+.svc-title { font-size:18px; font-weight:800; color:var(--ink); margin-bottom:10px; letter-spacing:-.02em; }
+.svc-desc { font-size:14px; color:var(--mid); line-height:1.7; margin-bottom:20px; }
+.svc-arrow { display:inline-flex; align-items:center; gap:6px; font-size:13px; font-weight:700; color:var(--primary); opacity:0; transform:translateX(-10px); transition:all .25s; }
+.svc-card:hover .svc-arrow { opacity:1; transform:translateX(0); }
+
+/* NUMBERS */
+.numbers-section { background:var(--primary); padding:80px 40px; }
+.numbers-inner { max-width:1200px; margin:0 auto; display:grid; grid-template-columns:repeat(4,1fr); gap:2px; }
+.num-box { text-align:center; padding:40px 20px; position:relative; cursor:default; transition:background .3s; }
+.num-box::after { content:''; position:absolute; right:0; top:20%; height:60%; width:1px; background:rgba(255,255,255,.15); }
+.num-box:last-child::after { display:none; }
+.num-box:hover { background:rgba(255,255,255,.08); border-radius:12px; }
+.num-box:hover .cnum-wrap { box-shadow:0 0 0 3px rgba(255,255,255,.2); border-radius:8px; }
+.num-box .cnum { font-size:clamp(40px,5vw,64px); font-weight:800; color:#fff; letter-spacing:-.04em; display:block; }
+.num-box .suffix { font-size:clamp(28px,3.5vw,48px); font-weight:800; color:var(--accent); }
+.num-box .nlbl { font-size:13px; color:rgba(255,255,255,.65); font-weight:600; letter-spacing:.08em; text-transform:uppercase; margin-top:8px; }
+
+/* WORK SECTION */
+.work-section { padding:100px 0 100px 40px; background:var(--bg); overflow:hidden; }
+.work-header { max-width:1200px; margin:0 auto 40px; padding-right:40px; display:flex; align-items:flex-end; justify-content:space-between; }
+.work-scroll { display:flex; gap:24px; overflow-x:auto; padding:8px 40px 24px 0; scrollbar-width:none; cursor:grab; user-select:none; }
+.work-scroll::-webkit-scrollbar { display:none; }
+.work-scroll.dragging { cursor:grabbing; }
+.work-card { flex:0 0 300px; border-radius:var(--radius); overflow:hidden; position:relative; aspect-ratio:4/3; background:#111; transition:transform .3s,box-shadow .3s; will-change:transform; }
+.work-card:hover { transform:translateY(-8px); box-shadow:0 24px 60px rgba(0,0,0,.4); }
+.work-card img { width:100%; height:100%; object-fit:cover; transition:transform .5s; }
+.work-card:hover img { transform:scale(1.07); }
+.work-card-overlay { position:absolute; inset:0; background:linear-gradient(180deg, transparent 40%, rgba(6,9,15,.85) 100%); opacity:0; transition:opacity .3s; display:flex; align-items:flex-end; padding:20px; }
+.work-card:hover .work-card-overlay { opacity:1; }
+.work-card-overlay .brackets { position:absolute; top:16px; right:16px; font-size:20px; color:var(--accent); font-weight:700; opacity:0; transform:scale(.8); transition:all .3s .1s; }
+.work-card:hover .work-card-overlay .brackets { opacity:1; transform:scale(1); }
+.work-card-info h4 { color:#fff; font-size:15px; font-weight:700; }
+.work-card-info p { color:rgba(255,255,255,.6); font-size:12px; font-weight:600; letter-spacing:.06em; text-transform:uppercase; }
+.work-card-tag { position:absolute; top:14px; left:14px; background:var(--primary); color:#fff; font-size:11px; font-weight:700; padding:4px 12px; border-radius:99px; letter-spacing:.04em; }
+
+/* REEL */
+.reel-section { min-height:80vh; background:var(--dark-bg); position:relative; display:flex; align-items:center; justify-content:center; overflow:hidden; }
+.reel-bg { position:absolute; inset:0; }
+.reel-bg img { width:100%; height:100%; object-fit:cover; opacity:.2; animation:kenburns 18s ease-in-out infinite alternate; }
+@keyframes kenburns { from{transform:scale(1) translate(0,0);} to{transform:scale(1.12) translate(-2%,1%);} }
+.reel-bg::after { content:''; position:absolute; inset:0; background:radial-gradient(ellipse 80% 60% at 50% 50%, rgba(0,82,204,.2) 0%, var(--dark-bg) 70%); }
+.reel-content { position:relative; z-index:2; text-align:center; max-width:800px; padding:60px 40px; }
+.reel-eyebrow { font-size:12px; color:var(--accent); letter-spacing:.15em; text-transform:uppercase; font-weight:700; margin-bottom:20px; display:block; }
+.reel-headline { font-size:clamp(36px,5vw,64px); font-weight:800; color:#fff; letter-spacing:-.04em; line-height:1.1; margin-bottom:12px; font-style:italic; }
+.reel-sub { font-size:16px; color:rgba(255,255,255,.5); margin-bottom:40px; }
+.play-btn { width:80px; height:80px; background:var(--primary); border-radius:50%; display:inline-flex; align-items:center; justify-content:center; cursor:pointer; transition:all .3s; border:3px solid rgba(255,255,255,.2); }
+.play-btn:hover { background:var(--accent); transform:scale(1.1); box-shadow:0 0 0 12px rgba(0,82,204,.2); }
+.play-btn svg { width:28px; height:28px; fill:#fff; margin-left:4px; }
+
+/* PROCESS */
+.process-section { padding:100px 40px; background:var(--soft-bg); }
+.process-inner { max-width:1200px; margin:0 auto; }
+.process-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:0; margin-top:64px; position:relative; }
+.process-grid::before { content:''; position:absolute; top:32px; left:10%; right:10%; height:1px; background:linear-gradient(90deg, var(--primary), var(--accent)); z-index:0; }
+.process-step { text-align:center; padding:0 20px; position:relative; z-index:1; }
+.process-num { width:64px; height:64px; background:var(--primary); border-radius:50%; display:flex; align-items:center; justify-content:center; margin:0 auto 24px; font-size:20px; font-weight:800; color:#fff; border:3px solid var(--bg); box-shadow:0 0 0 6px rgba(0,82,204,.15); }
+.process-title { font-size:16px; font-weight:800; color:var(--ink); margin-bottom:10px; }
+.process-desc { font-size:13px; color:var(--mid); line-height:1.7; }
+
+/* TESTIMONIALS */
+.testi-section { padding:100px 40px; background:var(--bg); }
+.testi-inner { max-width:1200px; margin:0 auto; }
+.testi-container { position:relative; min-height:240px; margin-top:48px; }
+.testi-slide { position:absolute; inset:0; opacity:0; transform:translateY(20px); transition:all .5s cubic-bezier(.16,1,.3,1); pointer-events:none; }
+.testi-slide.active { opacity:1; transform:translateY(0); pointer-events:auto; }
+.testi-card { background:var(--soft-bg); border-radius:20px; padding:40px; border:1px solid var(--border); max-width:760px; margin:0 auto; }
+.testi-text { font-size:18px; line-height:1.7; color:var(--ink); font-style:italic; margin-bottom:24px; }
+.testi-author { display:flex; align-items:center; gap:16px; }
+.testi-avatar { width:44px; height:44px; border-radius:50%; object-fit:cover; background:var(--primary-light); display:flex; align-items:center; justify-content:center; font-size:18px; }
+.testi-info .name { font-size:14px; font-weight:700; color:var(--ink); }
+.testi-info .role { font-size:12px; color:var(--mid); font-weight:500; }
+.testi-stars { color:var(--primary); font-size:14px; letter-spacing:2px; }
+.testi-dots { display:flex; gap:8px; justify-content:center; margin-top:32px; }
+.testi-dot { width:8px; height:8px; border-radius:50%; background:var(--border); cursor:pointer; transition:.3s; border:none; }
+.testi-dot.active { background:var(--primary); width:24px; border-radius:4px; }
+
+/* CTA SPLIT */
+.cta-split { display:grid; grid-template-columns:1fr 1fr; }
+.cta-left { background:var(--primary); padding:80px 60px; }
+.cta-left h2 { font-size:36px; font-weight:800; color:#fff; letter-spacing:-.04em; margin-bottom:16px; }
+.cta-left p { color:rgba(255,255,255,.75); line-height:1.8; margin-bottom:32px; font-size:15px; }
+.cta-contact-row { display:flex; align-items:center; gap:12px; color:#fff; font-size:15px; margin-bottom:12px; }
+.cta-contact-row svg { opacity:.7; flex-shrink:0; }
+.cta-right { background:var(--soft-bg); padding:80px 60px; }
+.cta-right h3 { font-size:24px; font-weight:800; color:var(--ink); margin-bottom:28px; }
+.form-group { margin-bottom:18px; }
+.form-group label { display:block; font-size:12px; font-weight:700; color:var(--mid); letter-spacing:.06em; text-transform:uppercase; margin-bottom:7px; }
+.form-group input, .form-group select, .form-group textarea { width:100%; background:#fff; border:1.5px solid var(--border); border-radius:var(--radius-sm); padding:12px 16px; font-size:14px; font-family:inherit; color:var(--ink); outline:none; transition:border .2s; }
+.form-group input:focus, .form-group select:focus, .form-group textarea:focus { border-color:var(--primary); box-shadow:0 0 0 3px rgba(0,82,204,.1); }
+.form-group textarea { resize:vertical; min-height:100px; }
+.form-row { display:grid; grid-template-columns:1fr 1fr; gap:16px; }
+
+/* FOOTER */
+footer { background:var(--dark-bg); padding:80px 40px 32px; }
+.footer-inner { max-width:1200px; margin:0 auto; }
+.footer-grid { display:grid; grid-template-columns:2fr 1fr 1fr 1fr; gap:60px; margin-bottom:60px; }
+.footer-brand .logo-wrap { display:flex; align-items:center; gap:12px; margin-bottom:16px; }
+.footer-brand p { font-size:14px; color:rgba(255,255,255,.5); line-height:1.8; max-width:280px; }
+.footer-col h4 { font-size:14px; font-weight:700; color:#fff; margin-bottom:16px; }
+.footer-col ul { list-style:none; display:flex; flex-direction:column; gap:10px; }
+.footer-col ul li a { font-size:14px; color:rgba(255,255,255,.5); text-decoration:none; transition:color .2s; }
+.footer-col ul li a:hover { color:var(--accent); }
+.footer-social { display:flex; gap:12px; margin-top:20px; }
+.social-btn { width:38px; height:38px; border-radius:50%; background:rgba(255,255,255,.07); border:1px solid rgba(255,255,255,.1); display:flex; align-items:center; justify-content:center; color:rgba(255,255,255,.6); font-size:15px; text-decoration:none; transition:all .2s; cursor:pointer; }
+.social-btn:hover { background:var(--primary); border-color:var(--primary); color:#fff; }
+.footer-bottom { border-top:1px solid rgba(255,255,255,.07); padding-top:24px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; }
+.footer-bottom p { font-size:13px; color:rgba(255,255,255,.35); }
+
+/* SVG WAVE */
+.wave-divider { display:block; width:100%; overflow:hidden; line-height:0; }
+.wave-divider svg { display:block; }
+
+/* ─────────── PAGE 2: SERVICES ─────────── */
+.page-hero-dark { min-height:60vh; background:var(--dark-bg); display:flex; align-items:center; position:relative; overflow:hidden; }
+.page-hero-dark-bg img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; opacity:.15; }
+.page-hero-dark-bg::after { content:''; position:absolute; inset:0; background:linear-gradient(135deg, rgba(0,82,204,.3), var(--dark-bg)); }
+.page-hero-dark-content { position:relative; z-index:2; max-width:1200px; margin:0 auto; padding:160px 40px 80px; }
+.page-hero-dark-content .eyebrow { display:inline-block; font-size:11px; font-weight:700; color:var(--accent); letter-spacing:.15em; text-transform:uppercase; margin-bottom:16px; }
+.page-hero-dark-content h1 { font-size:clamp(40px,5vw,64px); font-weight:800; color:#fff; letter-spacing:-.04em; line-height:1.1; max-width:680px; }
+.page-hero-dark-content p { font-size:16px; color:rgba(255,255,255,.6); max-width:520px; line-height:1.8; margin-top:20px; }
+
+.svc-row { padding:80px 40px; }
+.svc-row:nth-child(even) { background:var(--soft-bg); }
+.svc-row-inner { max-width:1200px; margin:0 auto; display:grid; grid-template-columns:1fr 1fr; gap:80px; align-items:center; }
+.svc-row-inner.reverse { direction:rtl; }
+.svc-row-inner.reverse > * { direction:ltr; }
+.svc-row-photo { border-radius:20px; overflow:hidden; aspect-ratio:4/3; }
+.svc-row-photo img { width:100%; height:100%; object-fit:cover; transition:transform .5s; }
+.svc-row-photo:hover img { transform:scale(1.04); }
+.svc-row-content .pill { display:inline-block; background:var(--primary-light); color:var(--primary); font-size:11px; font-weight:700; padding:5px 14px; border-radius:99px; letter-spacing:.08em; text-transform:uppercase; margin-bottom:16px; }
+.svc-row-content h2 { font-size:clamp(28px,3vw,40px); font-weight:800; color:var(--ink); letter-spacing:-.04em; margin-bottom:16px; }
+.svc-row-content p { font-size:15px; color:var(--mid); line-height:1.8; margin-bottom:24px; }
+.chip-tags { display:flex; flex-wrap:wrap; gap:8px; }
+.chip { background:#fff; border:1.5px solid var(--border); padding:6px 14px; border-radius:99px; font-size:12px; font-weight:600; color:var(--mid); transition:all .25s; cursor:default; }
+.chip:hover { background:var(--primary); border-color:var(--primary); color:#fff; }
+
+/* ─────────── PAGE 3: PORTFOLIO ─────────── */
+.port-hero { background:var(--primary); padding:160px 40px 80px; text-align:center; }
+.port-hero h1 { font-size:clamp(40px,5vw,64px); font-weight:800; color:#fff; letter-spacing:-.04em; }
+.port-hero p { font-size:16px; color:rgba(255,255,255,.7); max-width:480px; margin:20px auto 0; line-height:1.8; }
+
+.filter-bar { position:sticky; top:62px; z-index:100; background:rgba(255,255,255,.95); backdrop-filter:blur(20px); border-bottom:1px solid var(--border); padding:16px 40px; }
+.filter-inner { max-width:1200px; margin:0 auto; display:flex; gap:8px; flex-wrap:wrap; }
+.filter-btn { background:transparent; border:1.5px solid var(--border); color:var(--mid); padding:8px 20px; border-radius:99px; font-size:13px; font-weight:600; cursor:pointer; transition:all .25s; font-family:inherit; }
+.filter-btn.active, .filter-btn:hover { background:var(--primary); border-color:var(--primary); color:#fff; }
+
+.masonry-section { padding:60px 40px 80px; }
+.masonry-inner { max-width:1200px; margin:0 auto; }
+.masonry-grid { display:grid; grid-template-columns:repeat(3,1fr); grid-auto-rows:220px; gap:20px; }
+.m-card { border-radius:var(--radius); overflow:hidden; position:relative; background:#111; cursor:pointer; transition:transform .3s,box-shadow .3s; }
+.m-card.span2 { grid-row:span 2; }
+.m-card img { width:100%; height:100%; object-fit:cover; transition:transform .5s; }
+.m-card:hover img { transform:scale(1.07); }
+.m-overlay { position:absolute; inset:0; background:linear-gradient(180deg,transparent 40%,rgba(6,9,15,.85)); opacity:0; transition:opacity .3s; display:flex; align-items:flex-end; padding:20px; }
+.m-card:hover .m-overlay { opacity:1; }
+.m-info h4 { color:#fff; font-size:16px; font-weight:700; }
+.m-info p { color:rgba(255,255,255,.6); font-size:12px; font-weight:600; letter-spacing:.06em; text-transform:uppercase; }
+.m-tag { position:absolute; top:14px; left:14px; background:var(--primary); color:#fff; font-size:10px; font-weight:700; padding:4px 10px; border-radius:99px; }
+.m-card:hover { transform:translateY(-5px); box-shadow:0 20px 50px rgba(0,0,0,.3); }
+
+.port-cta { background:var(--primary); padding:60px 40px; text-align:center; }
+.port-cta h2 { font-size:32px; font-weight:800; color:#fff; margin-bottom:16px; }
+.port-cta p { color:rgba(255,255,255,.75); margin-bottom:32px; }
+.btn-white { background:#fff; color:var(--primary); padding:14px 32px; border-radius:99px; font-size:14px; font-weight:700; text-decoration:none; display:inline-flex; align-items:center; gap:8px; transition:all .25s; border:none; cursor:pointer; }
+.btn-white:hover { background:var(--accent); color:#fff; transform:translateY(-3px); }
+
+/* ─────────── PAGE 4: ABOUT ─────────── */
+.about-page-hero { padding:160px 40px 80px; background:var(--bg); position:relative; overflow:hidden; }
+.about-page-hero::before { content:''; position:absolute; top:-100px; right:-100px; width:400px; height:400px; background:var(--primary); border-radius:50%; opacity:.05; }
+.about-page-hero-inner { max-width:1200px; margin:0 auto; }
+.about-page-hero .label { font-size:11px; font-weight:700; color:var(--primary); letter-spacing:.15em; text-transform:uppercase; margin-bottom:16px; }
+.about-page-hero h1 { font-size:clamp(40px,5vw,64px); font-weight:800; letter-spacing:-.04em; color:var(--ink); max-width:680px; line-height:1.1; }
+.about-page-hero p { font-size:16px; color:var(--mid); max-width:540px; line-height:1.8; margin-top:20px; }
+
+.founder-section { padding:80px 40px; background:var(--soft-bg); }
+.founder-inner { max-width:1200px; margin:0 auto; display:grid; grid-template-columns:1fr 1fr; gap:80px; align-items:start; }
+.founder-photo { border-radius:20px; overflow:hidden; aspect-ratio:3/4; max-height:500px; }
+.founder-photo img { width:100%; height:100%; object-fit:cover; }
+.founder-content .label { font-size:11px; font-weight:700; color:var(--primary); letter-spacing:.15em; text-transform:uppercase; margin-bottom:8px; }
+.founder-content h2 { font-size:36px; font-weight:800; color:var(--ink); letter-spacing:-.04em; margin-bottom:6px; }
+.founder-content .role { font-size:14px; color:var(--mid); font-weight:600; margin-bottom:24px; letter-spacing:.04em; text-transform:uppercase; }
+.founder-content p { font-size:15px; color:var(--mid); line-height:1.8; margin-bottom:16px; }
+.skills-wrap { margin-top:28px; }
+.skill-bar-item { margin-bottom:18px; }
+.skill-bar-header { display:flex; justify-content:space-between; margin-bottom:7px; }
+.skill-bar-header .name { font-size:13px; font-weight:700; color:var(--ink); }
+.skill-bar-header .pct { font-size:13px; font-weight:700; color:var(--primary); }
+.skill-bar-track { height:8px; background:var(--border); border-radius:4px; overflow:hidden; }
+.skill-bar-fill { height:100%; background:linear-gradient(90deg, var(--primary), var(--accent)); border-radius:4px; transform:scaleX(0); transform-origin:left; transition:transform 1.2s cubic-bezier(.16,1,.3,1); }
+.skill-bar-fill.animated { transform:scaleX(1); }
+
+.tools-section { padding:80px 40px; background:var(--bg); }
+.tools-grid { max-width:1200px; margin:40px auto 0; display:grid; grid-template-columns:repeat(6,1fr); gap:20px; }
+.tool-card { background:var(--soft-bg); border-radius:var(--radius-sm); padding:24px 16px; text-align:center; border:1.5px solid var(--border); transition:all .3s; cursor:default; }
+.tool-card:hover { transform:translateY(-5px); border-color:var(--accent); box-shadow:0 12px 32px var(--glow-accent); }
+.tool-icon { font-size:32px; margin-bottom:10px; display:block; }
+.tool-name { font-size:12px; font-weight:700; color:var(--ink); }
+
+.values-section { padding:80px 40px; background:var(--soft-bg); }
+.values-grid { max-width:1200px; margin:48px auto 0; display:grid; grid-template-columns:repeat(4,1fr); gap:24px; }
+.value-card { background:#fff; border-radius:var(--radius); padding:32px; border:1.5px solid var(--border); transition:all .3s; cursor:default; }
+.value-card:hover { transform:translateY(-8px); border-color:var(--primary); }
+.value-card:hover .value-title { color:var(--primary); }
+.value-icon { font-size:36px; margin-bottom:16px; display:block; }
+.value-title { font-size:16px; font-weight:800; color:var(--ink); margin-bottom:10px; transition:color .3s; }
+.value-desc { font-size:14px; color:var(--mid); line-height:1.7; }
+
+/* ─────────── PAGE 5: CONTACT ─────────── */
+.contact-hero { min-height:50vh; background:var(--dark-bg); display:flex; align-items:center; position:relative; overflow:hidden; }
+.contact-hero-bg { position:absolute; inset:0; }
+.contact-hero-bg img { width:100%; height:100%; object-fit:cover; opacity:.15; }
+.contact-hero-bg::after { content:''; position:absolute; inset:0; background:linear-gradient(135deg, rgba(0,82,204,.4), var(--dark-bg)); }
+.contact-hero-content { position:relative; z-index:2; max-width:1200px; margin:0 auto; padding:160px 40px 80px; }
+.contact-hero-content h1 { font-size:clamp(36px,5vw,60px); font-weight:800; color:#fff; letter-spacing:-.04em; }
+.contact-hero-content p { font-size:16px; color:rgba(255,255,255,.6); margin-top:16px; max-width:480px; line-height:1.8; }
+
+.contact-section { padding:80px 40px; background:var(--soft-bg); }
+.contact-inner { max-width:1200px; margin:0 auto; display:grid; grid-template-columns:1fr 1.5fr; gap:80px; }
+.contact-info h3 { font-size:24px; font-weight:800; color:var(--ink); margin-bottom:8px; }
+.contact-info p { font-size:14px; color:var(--mid); line-height:1.8; margin-bottom:32px; }
+.contact-row { display:flex; align-items:flex-start; gap:14px; margin-bottom:20px; }
+.contact-row-icon { width:44px; height:44px; background:var(--primary-light); border-radius:10px; display:flex; align-items:center; justify-content:center; font-size:18px; flex-shrink:0; }
+.contact-row-text .label { font-size:11px; font-weight:700; color:var(--mid); letter-spacing:.08em; text-transform:uppercase; }
+.contact-row-text .val { font-size:15px; font-weight:600; color:var(--ink); }
+.hours-grid { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:24px; }
+.hour-row { display:flex; justify-content:space-between; font-size:13px; padding:10px 14px; background:#fff; border-radius:var(--radius-sm); }
+.hour-row .day { color:var(--mid); font-weight:600; }
+.hour-row .time { color:var(--primary); font-weight:700; }
+.contact-form-wrap { background:#fff; border-radius:20px; padding:48px; box-shadow:0 20px 60px rgba(0,0,0,.06); }
+.contact-form-wrap h3 { font-size:24px; font-weight:800; color:var(--ink); margin-bottom:28px; }
+
+/* ─────────── RESPONSIVE ─────────── */
+@media(max-width:1100px) {
+  .services-grid { grid-template-columns:repeat(2,1fr); }
+  .numbers-inner { grid-template-columns:repeat(2,1fr); }
+  .footer-grid { grid-template-columns:1fr 1fr; gap:40px; }
+  .tools-grid { grid-template-columns:repeat(3,1fr); }
+  .values-grid { grid-template-columns:repeat(2,1fr); }
+  .masonry-grid { grid-template-columns:repeat(2,1fr); }
+}
+@media(max-width:900px) {
+  .hero-split, .about-inner, .svc-row-inner, .founder-inner, .contact-inner { grid-template-columns:1fr; }
+  .hero-right { align-items:flex-start; }
+  .hero-studio-card, .hero-stat-card { max-width:100%; }
+  .cta-split { grid-template-columns:1fr; }
+  .svc-row-inner.reverse { direction:ltr; }
+  .process-grid { grid-template-columns:repeat(2,1fr); gap:32px; }
+  .process-grid::before { display:none; }
+  .about-float-card { bottom:-10px; left:-10px; padding:14px 18px; }
+}
+@media(max-width:700px) {
+  nav { padding:16px 20px; }
+  nav.scrolled { padding:12px 20px; }
+  .nav-links, .nav-cta { display:none; }
+  .nav-hamburger { display:flex; }
+  .nav-mobile { display:flex; flex-direction:column; gap:0; background:var(--dark-bg); position:fixed; top:0; right:0; bottom:0; width:280px; z-index:999; padding:80px 24px 40px; transform:translateX(100%); transition:transform .4s cubic-bezier(.16,1,.3,1); }
+  .nav-mobile.open { transform:translateX(0); }
+  .nav-mobile a { color:rgba(255,255,255,.8); text-decoration:none; font-size:18px; font-weight:600; padding:16px 0; border-bottom:1px solid rgba(255,255,255,.08); display:block; }
+  .hero-content { padding:120px 20px 60px; }
+  .hero-headline { font-size:36px; }
+  .about-strip, .services-section, .numbers-section, .work-section, .testi-section, .process-section { padding:60px 20px; }
+  .numbers-inner { grid-template-columns:1fr 1fr; }
+  .services-grid, .values-grid { grid-template-columns:1fr; }
+  .masonry-grid { grid-template-columns:1fr; }
+  .tools-grid { grid-template-columns:repeat(3,1fr); }
+  .footer-grid { grid-template-columns:1fr; gap:32px; }
+  .cta-left, .cta-right { padding:50px 30px; }
+  .form-row { grid-template-columns:1fr; }
+  .contact-inner { grid-template-columns:1fr; gap:40px; }
+  .contact-form-wrap { padding:28px 20px; }
+}
+</style>
+</head>
+<body>
+
+<!-- CURSOR -->
+<div id="cur-dot"></div>
+<div id="cur-ring"></div>
+
+<!-- LOADER -->
+<div id="loader">
+  <div class="loader-logo">
+    <div class="loader-logo-icon">
+      <svg viewBox="0 0 60 60" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <rect width="60" height="60" rx="14" fill="#0052CC"/>
+        <text x="50%" y="54%" dominant-baseline="middle" text-anchor="middle" fill="white" font-size="22" font-weight="800" font-family="Plus Jakarta Sans, sans-serif">HF</text>
+        <line x1="8" y1="42" x2="52" y2="42" stroke="#00B4D8" stroke-width="2.5" stroke-linecap="round"/>
+        <path d="M12 42 Q18 32 22 42 Q26 52 30 42 Q34 32 38 42 Q42 52 48 42" stroke="white" stroke-width="2" fill="none" stroke-linecap="round" opacity="0.6"/>
+      </svg>
+    </div>
+    <div class="loader-logo-text">
+      <h1>High Frequency Studio</h1>
+      <p>Jersey City, NJ · Open 24 Hours</p>
+    </div>
+  </div>
+  <div class="loader-counter" id="loaderCounter">0</div>
+  <div class="loader-bar-wrap"><div class="loader-bar" id="loaderBar"></div></div>
+  <div class="loader-tagline">Where Sound Becomes Art</div>
+</div>
+
+<!-- PAGE TRANSITION -->
+<div id="transition">
+  <div class="t-panel"></div>
+  <div class="t-panel"></div>
+  <div class="t-panel"></div>
+</div>
+
+<!-- NAV -->
+<nav id="nav">
+  <a href="#" class="nav-logo" onclick="go('home');return false;">
+    <div class="nav-logo-icon">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+        <rect width="24" height="24" rx="6" fill="transparent"/>
+        <text x="50%" y="54%" dominant-baseline="middle" text-anchor="middle" fill="white" font-size="10" font-weight="800" font-family="Plus Jakarta Sans">HF</text>
+      </svg>
+    </div>
+    <div class="nav-logo-text">
+      <div class="name">High Frequency Studio</div>
+      <div class="sub">Recording &amp; Production</div>
+    </div>
+  </a>
+  <ul class="nav-links">
+    <li><a href="#" onclick="go('home');return false;" data-page="home">Home</a></li>
+    <li><a href="#" onclick="go('services');return false;" data-page="services">Services</a></li>
+    <li><a href="#" onclick="go('work');return false;" data-page="work">Our Work</a></li>
+    <li><a href="#" onclick="go('about');return false;" data-page="about">About</a></li>
+    <li><a href="#" onclick="go('contact');return false;" data-page="contact">Contact</a></li>
+  </ul>
+  <a href="#" class="nav-cta" onclick="go('contact');return false;">Get Started →</a>
+  <div class="nav-hamburger" id="hamburger" onclick="toggleMobile()">
+    <span></span><span></span><span></span>
+  </div>
+</nav>
+<div class="nav-mobile" id="mobileNav">
+  <a href="#" onclick="go('home');toggleMobile();return false;">Home</a>
+  <a href="#" onclick="go('services');toggleMobile();return false;">Services</a>
+  <a href="#" onclick="go('work');toggleMobile();return false;">Our Work</a>
+  <a href="#" onclick="go('about');toggleMobile();return false;">About</a>
+  <a href="#" onclick="go('contact');toggleMobile();return false;">Contact</a>
+</div>
+
+<!-- ════════════ PAGE: HOME ════════════ -->
+<div class="page on" id="page-home">
+
+  <!-- HERO -->
+  <section class="hero">
+    <div class="hero-bg"></div>
+    <img class="hero-img" src="https://images.unsplash.com/photo-1598488035139-bdbb2231ce04?w=1200&q=80" alt="Recording studio" onerror="this.style.display='none'">
+    <div class="hero-img-overlay"></div>
+    <div class="hero-accent-shape"></div>
+    <div class="hero-accent-shape2"></div>
+    <div class="hero-content">
+      <div class="hero-split">
+        <div class="hero-left">
+          <div class="hero-eyebrow" id="heroEye">
+            <span class="live-dot"></span>
+            <span>Recording Studio · Jersey City, NJ</span>
+          </div>
+          <h1 class="hero-headline">
+            <span class="line"><span>Your Sound,</span></span>
+            <span class="line"><span>Perfectly <span class="hl">Crafted</span></span></span>
+            <span class="line"><span>At Every</span></span>
+            <span class="line"><span>Frequency.</span></span>
+          </h1>
+          <p class="hero-sub" id="heroSub">Jersey City's premier recording sanctuary — where artists transform raw creativity into masterful recordings. Production · Mixing · Mastering · Open 24 Hours.</p>
+          <div class="hero-ctas" id="heroCtas">
+            <a href="#" class="btn-primary" onclick="go('contact');return false;">Book a Session →</a>
+            <a href="#" class="btn-outline" onclick="go('work');return false;">Hear Our Work ♪</a>
+          </div>
+          <div class="hero-badges" id="heroBadges">
+            <div class="badge"><span class="badge-icon">⭐</span><span>5.0 Google Rating</span></div>
+            <div class="badge"><span class="badge-icon">🕐</span><span>Open 24 Hours</span></div>
+            <div class="badge"><span class="badge-icon">🎵</span><span>All Genres Welcome</span></div>
+          </div>
+          <div class="scroll-indicator" id="scrollInd" style="margin-top:48px;">
+            <div class="scroll-line"></div>
+            <span>Scroll</span>
+          </div>
+        </div>
+        <div class="hero-right">
+          <div class="hero-studio-card" id="hCard1">
+            <div class="studio-card-header">
+              <div class="icon">🎙️</div>
+              <div><h4>Live Session Active</h4><p>Studio A · Recording</p></div>
+            </div>
+            <div class="eq-bars">
+              <div class="eq-bar"></div><div class="eq-bar"></div><div class="eq-bar"></div>
+              <div class="eq-bar"></div><div class="eq-bar"></div><div class="eq-bar"></div>
+              <div class="eq-bar"></div><div class="eq-bar"></div>
+            </div>
+          </div>
+          <div class="hero-stat-card" id="hCard2">
+            <div class="big">5.0★</div>
+            <div class="lbl">Rated Across 19 Google Reviews</div>
+          </div>
+          <div class="hero-studio-card" id="hCard3" style="background:rgba(0,82,204,.15);">
+            <div class="studio-card-header">
+              <div class="icon">📍</div>
+              <div><h4>90 Forrest St</h4><p>Jersey City, NJ 07304</p></div>
+            </div>
+            <div style="font-size:13px;color:rgba(255,255,255,.7);margin-top:4px;line-height:1.5;">Minutes from NYC · Easy Parking<br><span style="color:var(--accent);font-weight:700;">Open Now ✓</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- MARQUEE -->
+  <div class="marquee-strip">
+    <div class="marquee-inner" id="marqueeInner">
+      <span class="marquee-item">Recording</span><span class="marquee-item">Mixing</span>
+      <span class="marquee-item">Mastering</span><span class="marquee-item">Music Production</span>
+      <span class="marquee-item">Beat Production</span><span class="marquee-item">Jersey City, NJ</span>
+      <span class="marquee-item">Open 24 Hours</span><span class="marquee-item">All Genres</span>
+      <span class="marquee-item">Recording</span><span class="marquee-item">Mixing</span>
+      <span class="marquee-item">Mastering</span><span class="marquee-item">Music Production</span>
+      <span class="marquee-item">Beat Production</span><span class="marquee-item">Jersey City, NJ</span>
+      <span class="marquee-item">Open 24 Hours</span><span class="marquee-item">All Genres</span>
+    </div>
+  </div>
+
+  <!-- ABOUT STRIP -->
+  <section class="about-strip">
+    <div class="about-inner">
+      <div>
+        <div class="about-label">About High Frequency Studio</div>
+        <h2 class="about-headline">A Sonic Sanctuary in the Heart of Jersey City</h2>
+        <p class="about-body">Founded by Carl Martin, High Frequency Studio is a pro audio recording facility nestled at 90 Forrest St, Jersey City. We believe in more than capturing sounds — we encapsulate emotions, stories, and raw creativity. From debut albums to platinum-chasing artists, we are your one-stop resource for world-class audio production.</p>
+        <div class="about-stats">
+          <div class="about-stat"><div class="num cnum" data-target="19">0</div><div class="lbl">5-Star Reviews</div></div>
+          <div class="about-stat"><div class="num" style="font-size:28px;font-weight:800;color:var(--primary);">24/7</div><div class="lbl">Studio Access</div></div>
+          <div class="about-stat"><div class="num cnum" data-target="100">0</div><div class="lbl">Artists Served</div></div>
+          <div class="about-stat"><div class="num cnum" data-target="5">0</div><div class="lbl">Core Services</div></div>
+        </div>
+      </div>
+      <div class="about-photo-wrap">
+        <img class="about-photo" src="https://images.unsplash.com/photo-1478737270239-2f02b77fc618?w=800&q=80" alt="Recording studio" onerror="this.style.background='#E5E7EB'">
+        <div class="about-float-card">
+          <div class="big">5.0★</div>
+          <div class="lbl">Google Rating</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SERVICES -->
+  <section class="services-section">
+    <div class="section-header">
+      <div class="section-label">What We Do</div>
+      <h2 class="section-title">Professional Audio Services</h2>
+    </div>
+    <div class="services-grid">
+      <div class="svc-card"><div class="svc-icon">🎙️</div><h3 class="svc-title">Recording</h3><p class="svc-desc">Industry-standard tracking for vocals, instruments, and full bands. Our acoustically treated rooms ensure every take sounds pristine.</p><span class="svc-arrow">Learn More →</span></div>
+      <div class="svc-card"><div class="svc-icon">🎚️</div><h3 class="svc-title">Mixing</h3><p class="svc-desc">Balance, depth, and clarity. Our engineers sculpt your tracks into a cohesive, powerful sonic landscape ready for any platform.</p><span class="svc-arrow">Learn More →</span></div>
+      <div class="svc-card"><div class="svc-icon">💿</div><h3 class="svc-title">Mastering</h3><p class="svc-desc">Final polish for streaming, radio, and vinyl. We ensure your music hits loud, clear, and competitive on every platform.</p><span class="svc-arrow">Learn More →</span></div>
+      <div class="svc-card"><div class="svc-icon">🎹</div><h3 class="svc-title">Music Production</h3><p class="svc-desc">From arrangement to final mix, our producers collaborate with you to shape your vision into a fully realized musical work.</p><span class="svc-arrow">Learn More →</span></div>
+      <div class="svc-card"><div class="svc-icon">🥁</div><h3 class="svc-title">Beat Production</h3><p class="svc-desc">Custom beats crafted to your genre, mood, and energy. Hip-hop, R&B, trap, pop — we build the foundation your lyrics deserve.</p><span class="svc-arrow">Learn More →</span></div>
+      <div class="svc-card" style="background:var(--primary);border-color:var(--primary);"><div class="svc-icon" style="background:rgba(255,255,255,.15);">🎵</div><h3 class="svc-title" style="color:#fff;">One-Stop Shop</h3><p class="svc-desc" style="color:rgba(255,255,255,.75);">From raw idea to polished release — High Frequency Studio handles every step of your music journey under one roof.</p><a href="#" class="btn-outline" style="margin-top:auto;" onclick="go('contact');return false;">Book Now →</a></div>
+    </div>
+  </section>
+
+  <!-- NUMBERS -->
+  <section class="numbers-section">
+    <div class="numbers-inner">
+      <div class="num-box"><span><span class="cnum" data-target="19">0</span><span class="suffix">+</span></span><div class="nlbl">5-Star Reviews</div></div>
+      <div class="num-box"><span><span class="cnum" data-target="100">0</span><span class="suffix">+</span></span><div class="nlbl">Artists Served</div></div>
+      <div class="num-box"><span style="font-size:clamp(32px,4vw,52px);font-weight:800;color:#fff;letter-spacing:-.04em;">24/7</span><div class="nlbl">Open All Day, Every Day</div></div>
+      <div class="num-box"><span><span class="cnum" data-target="5">0</span><span class="suffix"></span></span><div class="nlbl">Pro Services</div></div>
+    </div>
+  </section>
+
+  <!-- WORK -->
+  <section class="work-section">
+    <div class="work-header">
+      <div>
+        <div class="section-label">Portfolio</div>
+        <h2 class="section-title" style="font-size:36px;">Our Work</h2>
+      </div>
+      <a href="#" class="btn-primary" onclick="go('work');return false;">View All →</a>
+    </div>
+    <div class="work-scroll" id="workScroll">
+      <div class="work-card"><span class="work-card-tag">Recording</span><img src="https://images.unsplash.com/photo-1511671782779-c97d3d27a1d4?w=600&q=80" alt="Recording" onerror="this.style.background='#1a1a2e'"><div class="work-card-overlay"><div class="brackets">[ ]</div><div class="work-card-info"><h4>Vocal Session</h4><p>Hip-Hop · R&B</p></div></div></div>
+      <div class="work-card"><span class="work-card-tag">Mixing</span><img src="https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=600&q=80" alt="Mixing" onerror="this.style.background='#1a1a2e'"><div class="work-card-overlay"><div class="brackets">[ ]</div><div class="work-card-info"><h4>Full Album Mix</h4><p>Soul · Funk</p></div></div></div>
+      <div class="work-card"><span class="work-card-tag">Mastering</span><img src="https://images.unsplash.com/photo-1598653222000-6b7b7a552625?w=600&q=80" alt="Mastering" onerror="this.style.background='#1a1a2e'"><div class="work-card-overlay"><div class="brackets">[ ]</div><div class="work-card-info"><h4>EP Mastering</h4><p>Pop · Indie</p></div></div></div>
+      <div class="work-card"><span class="work-card-tag">Production</span><img src="https://images.unsplash.com/photo-1493225457124-a3eb161ffa5f?w=600&q=80" alt="Production" onerror="this.style.background='#1a1a2e'"><div class="work-card-overlay"><div class="brackets">[ ]</div><div class="work-card-info"><h4>Full Production</h4><p>Trap · Hip-Hop</p></div></div></div>
+      <div class="work-card"><span class="work-card-tag">Beats</span><img src="https://images.unsplash.com/photo-1571974599782-87624638275c?w=600&q=80" alt="Beats" onerror="this.style.background='#1a1a2e'"><div class="work-card-overlay"><div class="brackets">[ ]</div><div class="work-card-info"><h4>Beat Pack Vol.1</h4><p>Drill · Trap</p></div></div></div>
+      <div class="work-card"><span class="work-card-tag">Recording</span><img src="https://images.unsplash.com/photo-1605020420620-20c943cc4669?w=600&q=80" alt="Band" onerror="this.style.background='#1a1a2e'"><div class="work-card-overlay"><div class="brackets">[ ]</div><div class="work-card-info"><h4>Band Recording</h4><p>Rock · Alternative</p></div></div></div>
+    </div>
+  </section>
+
+  <!-- REEL -->
+  <section class="reel-section">
+    <div class="reel-bg">
+      <img src="https://images.unsplash.com/photo-1598488035139-bdbb2231ce04?w=1400&q=80" alt="Studio" onerror="this.style.background='#060B18'">
+    </div>
+    <div class="reel-content">
+      <span class="reel-eyebrow">Studio Reel</span>
+      <h2 class="reel-headline">"Every Record Starts with a Heartbeat"</h2>
+      <p class="reel-sub">Watch how we transform artists' visions into timeless recordings.</p>
+      <div class="play-btn" onclick="alert('🎬 Studio reel coming soon!')">
+        <svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+      </div>
+    </div>
+  </section>
+
+  <!-- PROCESS -->
+  <section class="process-section">
+    <div class="process-inner">
+      <div class="section-header" style="margin-bottom:0;">
+        <div class="section-label">How It Works</div>
+        <h2 class="section-title">From Vision to Release</h2>
+      </div>
+      <div class="process-grid">
+        <div class="process-step"><div class="process-num">01</div><h4 class="process-title">Book Your Session</h4><p class="process-desc">Call us or fill out our form. We'll match you with the right engineer and reserve your time slot — available 24/7.</p></div>
+        <div class="process-step"><div class="process-num">02</div><h4 class="process-title">Create & Record</h4><p class="process-desc">Step into our acoustically optimized studio. Our engineers set up the perfect environment for your sound to shine.</p></div>
+        <div class="process-step"><div class="process-num">03</div><h4 class="process-title">Mix & Master</h4><p class="process-desc">We refine every detail — balancing frequencies, enhancing dynamics, and polishing your track to radio-ready quality.</p></div>
+        <div class="process-step"><div class="process-num">04</div><h4 class="process-title">Deliver & Release</h4><p class="process-desc">Receive broadcast-ready files optimized for streaming platforms, radio, vinyl, and beyond. Your music, perfected.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TESTIMONIALS -->
+  <section class="testi-section">
+    <div class="testi-inner">
+      <div class="section-label">What Artists Say</div>
+      <h2 class="section-title">Trusted by Musicians</h2>
+      <div class="testi-container" id="testiContainer">
+        <div class="testi-slide active">
+          <div class="testi-card">
+            <div class="testi-stars">★★★★★</div>
+            <p class="testi-text">"High Frequency Studio is the real deal. Carl and his team took my demo and turned it into a professional-sounding record. The mixing was impeccable and the mastering made it sound radio-ready. Best studio experience I've had in the tri-state area."</p>
+            <div class="testi-author"><div class="testi-avatar">🎤</div><div class="testi-info"><div class="name">Marcus T.</div><div class="role">Hip-Hop Artist · Jersey City</div></div></div>
+          </div>
+        </div>
+        <div class="testi-slide">
+          <div class="testi-card">
+            <div class="testi-stars">★★★★★</div>
+            <p class="testi-text">"The vibes at High Frequency are unmatched. You walk in and immediately feel inspired. Carl truly cares about your music and it shows in the final product. I've recorded three projects here and each one keeps getting better. Highly recommended!"</p>
+            <div class="testi-author"><div class="testi-avatar">🎵</div><div class="testi-info"><div class="name">Destiny R.</div><div class="role">R&B Singer-Songwriter</div></div></div>
+          </div>
+        </div>
+        <div class="testi-slide">
+          <div class="testi-card">
+            <div class="testi-stars">★★★★★</div>
+            <p class="testi-text">"Open 24 hours was a game-changer for me. I do my best work late at night and High Frequency is always ready. The equipment is top-notch, the engineer knows his craft, and the rates are fair. This is my permanent recording home."</p>
+            <div class="testi-author"><div class="testi-avatar">🎹</div><div class="testi-info"><div class="name">Jordan A.</div><div class="role">Producer & Beatmaker</div></div></div>
+          </div>
+        </div>
+      </div>
+      <div class="testi-dots" id="testiDots">
+        <button class="testi-dot active" onclick="setTesti(0)"></button>
+        <button class="testi-dot" onclick="setTesti(1)"></button>
+        <button class="testi-dot" onclick="setTesti(2)"></button>
+      </div>
+    </div>
+  </section>
+
+  <!-- CTA SPLIT -->
+  <div class="cta-split">
+    <div class="cta-left">
+      <h2>Ready to Create Your Next Hit?</h2>
+      <p>Book your session at High Frequency Studio — Jersey City's premier recording destination, available around the clock for your artistic needs.</p>
+      <div class="cta-contact-row"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07A19.5 19.5 0 013.07 8.81a19.79 19.79 0 01-3.07-8.64A2 2 0 012 0h3a2 2 0 012 1.72c.127.96.361 1.903.7 2.81a2 2 0 01-.45 2.11L6.91 7.91a16 16 0 006.06 6.06l1.27-1.27a2 2 0 012.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0122 14.92z"/></svg> (551) 233-8856</div>
+      <div class="cta-contact-row"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z"/><circle cx="12" cy="10" r="3"/></svg> 90 Forrest St, Jersey City, NJ 07304</div>
+      <div class="cta-contact-row"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg> Open 24 Hours, 7 Days a Week</div>
+    </div>
+    <div class="cta-right">
+      <h3>Send Us a Message</h3>
+      <div class="form-row">
+        <div class="form-group"><label>First Name</label><input type="text" placeholder="Carl"></div>
+        <div class="form-group"><label>Last Name</label><input type="text" placeholder="Martin"></div>
+      </div>
+      <div class="form-group"><label>Email</label><input type="email" placeholder="your@email.com"></div>
+      <div class="form-group"><label>Service</label><select><option>Recording Session</option><option>Mixing</option><option>Mastering</option><option>Music Production</option><option>Beat Production</option></select></div>
+      <div class="form-group"><label>Message</label><textarea placeholder="Tell us about your project..."></textarea></div>
+      <button class="btn-primary" style="width:100%;justify-content:center;">Send Message →</button>
+    </div>
+  </div>
+
+  <!-- FOOTER -->
+  <footer>
+    <div class="footer-inner">
+      <div class="footer-grid">
+        <div class="footer-brand">
+          <div class="logo-wrap">
+            <div class="nav-logo-icon" style="width:42px;height:42px;background:var(--primary);border-radius:10px;display:flex;align-items:center;justify-content:center;">
+              <svg width="24" height="24" viewBox="0 0 24 24"><text x="50%" y="54%" dominant-baseline="middle" text-anchor="middle" fill="white" font-size="10" font-weight="800" font-family="Plus Jakarta Sans">HF</text></svg>
+            </div>
+            <div class="nav-logo-text">
+              <div class="name" style="color:#fff;">High Frequency Studio</div>
+              <div class="sub">Recording &amp; Production</div>
+            </div>
+          </div>
+          <p>Jersey City's premier recording sanctuary. Where sound becomes art, and artists become legends. Open 24 hours at 90 Forrest St.</p>
+          <div class="footer-social">
+            <a class="social-btn" href="https://www.instagram.com/highfrequencystudio/" target="_blank" title="Instagram">📸</a>
+            <a class="social-btn" href="https://www.facebook.com/highfrequencystudio" target="_blank" title="Facebook">👍</a>
+          </div>
+        </div>
+        <div class="footer-col">
+          <h4>Services</h4>
+          <ul>
+            <li><a href="#" onclick="go('services');return false;">Recording</a></li>
+            <li><a href="#" onclick="go('services');return false;">Mixing</a></li>
+            <li><a href="#" onclick="go('services');return false;">Mastering</a></li>
+            <li><a href="#" onclick="go('services');return false;">Music Production</a></li>
+            <li><a href="#" onclick="go('services');return false;">Beat Production</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h4>Company</h4>
+          <ul>
+            <li><a href="#" onclick="go('about');return false;">About Us</a></li>
+            <li><a href="#" onclick="go('work');return false;">Our Work</a></li>
+            <li><a href="#" onclick="go('contact');return false;">Contact</a></li>
+            <li><a href="https://www.instagram.com/highfrequencystudio/" target="_blank">Instagram</a></li>
+            <li><a href="https://www.facebook.com/highfrequencystudio" target="_blank">Facebook</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h4>Contact</h4>
+          <ul>
+            <li><a href="tel:5512338856">(551) 233-8856</a></li>
+            <li><a href="#">90 Forrest St</a></li>
+            <li><a href="#">Jersey City, NJ 07304</a></li>
+            <li><a href="#">Open 24/7</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <p>© 2025 High Frequency Studio. All rights reserved. Founded by Carl Martin.</p>
+        <p>Where Sound Becomes Art · Jersey City, NJ</p>
+      </div>
+    </div>
+  </footer>
+</div>
+
+<!-- ════════════ PAGE: SERVICES ════════════ -->
+<div class="page" id="page-services">
+  <section class="page-hero-dark">
+    <div class="page-hero-dark-bg">
+      <img src="https://images.unsplash.com/photo-1598653222000-6b7b7a552625?w=1400&q=80" alt="Studio" onerror="this.style.background='#060B18'">
+    </div>
+    <div class="page-hero-dark-content">
+      <span class="eyebrow">What We Offer</span>
+      <h1>Professional Audio Services Built for Every Artist</h1>
+      <p>From raw recordings to polished masters — High Frequency Studio is your complete audio production home in Jersey City.</p>
+    </div>
+  </section>
+
+  <div class="svc-row">
+    <div class="svc-row-inner">
+      <div class="svc-row-photo"><img src="https://images.unsplash.com/photo-1520523839897-bd0b52f945a0?w=800&q=80" alt="Recording" onerror="this.style.background='#E5E7EB'"></div>
+      <div class="svc-row-content">
+        <span class="pill">Service 01</span>
+        <h2>Recording</h2>
+        <p>Step into our acoustically designed studio space and lay down tracks that capture the true essence of your artistry. Whether you're a solo vocalist, full band, or spoken-word artist, our studio and engineers ensure every detail is captured with precision and warmth.</p>
+        <p>We accommodate all styles — hip-hop, R&B, pop, rock, jazz, reggae — and provide everything from proper microphone setup to real-time playback monitoring. Your comfort and creativity come first.</p>
+        <div class="chip-tags">
+          <span class="chip">Vocal Recording</span><span class="chip">Instrument Tracking</span><span class="chip">Full Bands</span>
+          <span class="chip">Multi-Track Sessions</span><span class="chip">Punch-In Recording</span><span class="chip">All Genres</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="svc-row">
+    <div class="svc-row-inner reverse">
+      <div class="svc-row-photo"><img src="https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=800&q=80" alt="Mixing" onerror="this.style.background='#E5E7EB'"></div>
+      <div class="svc-row-content">
+        <span class="pill">Service 02</span>
+        <h2>Mixing</h2>
+        <p>Great music deserves a great mix. Our mixing engineers bring balance, depth, clarity, and emotion to your tracks — ensuring every instrument and vocal sits perfectly in the stereo field with professional-grade processing.</p>
+        <p>We use industry-standard software and hardware to shape your sound, from subtle EQ and compression to creative effects and spatial imaging. Send us your stems and we'll deliver a mix that stands up to any major release.</p>
+        <div class="chip-tags">
+          <span class="chip">Stem Mixing</span><span class="chip">EQ & Compression</span><span class="chip">Vocal Tuning</span>
+          <span class="chip">Spatial Imaging</span><span class="chip">Effects Processing</span><span class="chip">Revision Rounds</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="svc-row">
+    <div class="svc-row-inner">
+      <div class="svc-row-photo"><img src="https://images.unsplash.com/photo-1511671782779-c97d3d27a1d4?w=800&q=80" alt="Mastering" onerror="this.style.background='#E5E7EB'"></div>
+      <div class="svc-row-content">
+        <span class="pill">Service 03</span>
+        <h2>Mastering</h2>
+        <p>The final step before release — mastering ensures your music sounds its absolute best across every playback system. We optimize loudness, tonal balance, and dynamic range for Spotify, Apple Music, YouTube, radio, and vinyl.</p>
+        <p>Our mastering process is tailored to your genre's standards while preserving the artistic intent of your mix. The result: a loud, clear, professional master that competes at the highest level.</p>
+        <div class="chip-tags">
+          <span class="chip">Streaming Optimization</span><span class="chip">Loudness Metering</span><span class="chip">Vinyl Prep</span>
+          <span class="chip">Radio Ready</span><span class="chip">DDP Files</span><span class="chip">Multi-Format</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="svc-row">
+    <div class="svc-row-inner reverse">
+      <div class="svc-row-photo"><img src="https://images.unsplash.com/photo-1571974599782-87624638275c?w=800&q=80" alt="Production" onerror="this.style.background='#E5E7EB'"></div>
+      <div class="svc-row-content">
+        <span class="pill">Service 04</span>
+        <h2>Music Production & Beat Making</h2>
+        <p>Need the perfect instrumental foundation? Our producers create custom beats and full productions tailored to your vision, energy, and genre. From trap to R&B, soul to Afrobeats — we build the sonic world your music needs.</p>
+        <p>We also offer full music production services: arrangement, instrumentation, sound design, and more. Bring an idea, a melody, or just a mood — we'll build the rest.</p>
+        <div class="chip-tags">
+          <span class="chip">Custom Beats</span><span class="chip">Full Production</span><span class="chip">Arrangement</span>
+          <span class="chip">Sound Design</span><span class="chip">Hip-Hop / Trap</span><span class="chip">R&B / Soul</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="port-cta">
+    <h2>Let's Build Your Sound</h2>
+    <p>Book your session today — we're open 24 hours, 7 days a week at 90 Forrest St, Jersey City.</p>
+    <button class="btn-white" onclick="go('contact')">Book a Session →</button>
+  </div>
+
+  <footer>
+    <div class="footer-inner">
+      <div class="footer-bottom">
+        <p>© 2025 High Frequency Studio · 90 Forrest St, Jersey City, NJ · (551) 233-8856</p>
+        <p>Where Sound Becomes Art</p>
+      </div>
+    </div>
+  </footer>
+</div>
+
+<!-- ════════════ PAGE: WORK ════════════ -->
+<div class="page" id="page-work">
+  <div class="port-hero">
+    <div class="section-label" style="color:rgba(255,255,255,.7);margin-bottom:12px;">Portfolio</div>
+    <h1>Work That Speaks for Itself</h1>
+    <p>A curated selection of recordings, mixes, and productions crafted at High Frequency Studio.</p>
+  </div>
+
+  <div class="filter-bar">
+    <div class="filter-inner">
+      <button class="filter-btn active" onclick="filterWork(this,'all')">All Work</button>
+      <button class="filter-btn" onclick="filterWork(this,'recording')">Recording</button>
+      <button class="filter-btn" onclick="filterWork(this,'mixing')">Mixing</button>
+      <button class="filter-btn" onclick="filterWork(this,'mastering')">Mastering</button>
+      <button class="filter-btn" onclick="filterWork(this,'production')">Production</button>
+    </div>
+  </div>
+
+  <div class="masonry-section">
+    <div class="masonry-inner">
+      <div class="masonry-grid" id="masonryGrid">
+        <div class="m-card span2" data-cat="recording"><span class="m-tag">Recording</span><img src="https://images.unsplash.com/photo-1598488035139-bdbb2231ce04?w=800&q=80" alt="" onerror="this.style.background='#1a1a2e'"><div class="m-overlay"><div class="m-info"><h4>Vocal Session — Debut EP</h4><p>Hip-Hop · Recording</p></div></div></div>
+        <div class="m-card" data-cat="mixing"><span class="m-tag">Mixing</span><img src="https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=600&q=80" alt="" onerror="this.style.background='#1a1a2e'"><div class="m-overlay"><div class="m-info"><h4>Album Mix</h4><p>Soul · Mixing</p></div></div></div>
+        <div class="m-card" data-cat="mastering"><span class="m-tag">Mastering</span><img src="https://images.unsplash.com/photo-1571974599782-87624638275c?w=600&q=80" alt="" onerror="this.style.background='#1a1a2e'"><div class="m-overlay"><div class="m-info"><h4>EP Mastering</h4><p>R&B · Mastering</p></div></div></div>
+        <div class="m-card" data-cat="production"><span class="m-tag">Production</span><img src="https://images.unsplash.com/photo-1493225457124-a3eb161ffa5f?w=600&q=80" alt="" onerror="this.style.background='#1a1a2e'"><div class="m-overlay"><div class="m-info"><h4>Beat Pack Vol.2</h4><p>Trap · Production</p></div></div></div>
+        <div class="m-card span2" data-cat="mixing"><span class="m-tag">Mixing</span><img src="https://images.unsplash.com/photo-1511671782779-c97d3d27a1d4?w=800&q=80" alt="" onerror="this.style.background='#1a1a2e'"><div class="m-overlay"><div class="m-info"><h4>Full Band Mix Session</h4><p>Rock · Alternative · Mixing</p></div></div></div>
+        <div class="m-card" data-cat="recording"><span class="m-tag">Recording</span><img src="https://images.unsplash.com/photo-1520523839897-bd0b52f945a0?w=600&q=80" alt="" onerror="this.style.background='#1a1a2e'"><div class="m-overlay"><div class="m-info"><h4>Acoustic Sessions</h4><p>Folk · Recording</p></div></div></div>
+        <div class="m-card" data-cat="production"><span class="m-tag">Production</span><img src="https://images.unsplash.com/photo-1605020420620-20c943cc4669?w=600&q=80" alt="" onerror="this.style.background='#1a1a2e'"><div class="m-overlay"><div class="m-info"><h4>Full Production</h4><p>Afrobeats · Production</p></div></div></div>
+        <div class="m-card" data-cat="mastering"><span class="m-tag">Mastering</span><img src="https://images.unsplash.com/photo-1598653222000-6b7b7a552625?w=600&q=80" alt="" onerror="this.style.background='#1a1a2e'"><div class="m-overlay"><div class="m-info"><h4>Streaming Master</h4><p>Pop · Mastering</p></div></div></div>
+        <div class="m-card" data-cat="recording"><span class="m-tag">Recording</span><img src="https://images.unsplash.com/photo-1477959858617-67f85cf4f1df?w=600&q=80" alt="" onerror="this.style.background='#1a1a2e'"><div class="m-overlay"><div class="m-info"><h4>Late Night Session</h4><p>Hip-Hop · Recording</p></div></div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="port-cta">
+    <h2>Your Project Belongs Here</h2>
+    <p>Join the artists who trust High Frequency Studio for their most important recordings.</p>
+    <button class="btn-white" onclick="go('contact')">Start Your Project →</button>
+  </div>
+
+  <footer>
+    <div class="footer-inner">
+      <div class="footer-bottom">
+        <p>© 2025 High Frequency Studio · 90 Forrest St, Jersey City, NJ · (551) 233-8856</p>
+        <p>Where Sound Becomes Art</p>
+      </div>
+    </div>
+  </footer>
+</div>
+
+<!-- ════════════ PAGE: ABOUT ════════════ -->
+<div class="page" id="page-about">
+  <section class="about-page-hero">
+    <div class="about-page-hero-inner">
+      <div class="label">Our Story</div>
+      <h1>Built by a Musician, For Musicians.</h1>
+      <p>High Frequency Studio was born from a passion for authentic sound and a commitment to supporting artists at every level — from first-timers to industry veterans.</p>
+    </div>
+  </section>
+
+  <section class="founder-section">
+    <div class="founder-inner">
+      <div class="founder-photo">
+        <img src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=600&q=80" alt="Carl Martin" onerror="this.style.background='#E5E7EB'">
+      </div>
+      <div class="founder-content">
+        <div class="label">Founder & Engineer</div>
+        <h2>Carl Martin</h2>
+        <div class="role">Owner · Chief Audio Engineer</div>
+        <p>Carl Martin built High Frequency Studio from the ground up with one mission: to give every artist — regardless of budget or background — access to professional-quality audio production. A seasoned producer and engineer himself, Carl brings both technical excellence and genuine passion to every session.</p>
+        <p>With his deep knowledge of music production and an ear honed through years of hands-on experience, Carl ensures that every artist who walks through the doors at 90 Forrest St leaves with recordings they're proud of. Under his leadership, High Frequency Studio has earned a flawless 5.0-star rating and a loyal community of local and regional artists.</p>
+        <div class="skills-wrap">
+          <div class="skill-bar-item" data-pct="95"><div class="skill-bar-header"><span class="name">Audio Engineering</span><span class="pct">95%</span></div><div class="skill-bar-track"><div class="skill-bar-fill" style="--target:0.95"></div></div></div>
+          <div class="skill-bar-item" data-pct="90"><div class="skill-bar-header"><span class="name">Music Production</span><span class="pct">90%</span></div><div class="skill-bar-track"><div class="skill-bar-fill" style="--target:0.9"></div></div></div>
+          <div class="skill-bar-item" data-pct="92"><div class="skill-bar-header"><span class="name">Mixing & Mastering</span><span class="pct">92%</span></div><div class="skill-bar-track"><div class="skill-bar-fill" style="--target:0.92"></div></div></div>
+          <div class="skill-bar-item" data-pct="88"><div class="skill-bar-header"><span class="name">Beat Production</span><span class="pct">88%</span></div><div class="skill-bar-track"><div class="skill-bar-fill" style="--target:0.88"></div></div></div>
+          <div class="skill-bar-item" data-pct="85"><div class="skill-bar-header"><span class="name">Artist Development</span><span class="pct">85%</span></div><div class="skill-bar-track"><div class="skill-bar-fill" style="--target:0.85"></div></div></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="tools-section">
+    <div style="max-width:1200px;margin:0 auto;">
+      <div class="section-label">Equipment & Software</div>
+      <h2 class="section-title">Industry-Standard Tools</h2>
+    </div>
+    <div class="tools-grid">
+      <div class="tool-card"><span class="tool-icon">🎛️</span><div class="tool-name">Pro Tools</div></div>
+      <div class="tool-card"><span class="tool-icon">🔊</span><div class="tool-name">Logic Pro X</div></div>
+      <div class="tool-card"><span class="tool-icon">🎙️</span><div class="tool-name">Neumann Mics</div></div>
+      <div class="tool-card"><span class="tool-icon">🖥️</span><div class="tool-name">Universal Audio</div></div>
+      <div class="tool-card"><span class="tool-icon">🎹</span><div class="tool-name">Ableton Live</div></div>
+      <div class="tool-card"><span class="tool-icon">📡</span><div class="tool-name">SSL Console</div></div>
+    </div>
+  </section>
+
+  <section class="values-section">
+    <div style="max-width:1200px;margin:0 auto 0;">
+      <div class="section-label">Our Values</div>
+      <h2 class="section-title">What Drives Us</h2>
+    </div>
+    <div class="values-grid">
+      <div class="value-card"><span class="value-icon">🎯</span><h4 class="value-title">Artist First</h4><p class="value-desc">Every decision we make puts the artist's vision front and center. Your music is your story — we're here to tell it right.</p></div>
+      <div class="value-card"><span class="value-icon">⚡</span><h4 class="value-title">Relentless Quality</h4><p class="value-desc">We don't cut corners. Every mix, every master, every recording session is treated with the same dedication to excellence.</p></div>
+      <div class="value-card"><span class="value-icon">🤝</span><h4 class="value-title">Community</h4><p class="value-desc">We've built a community of artists in Jersey City and beyond. Walk in as a client, leave as family.</p></div>
+      <div class="value-card"><span class="value-icon">🌙</span><h4 class="value-title">Always Open</h4><p class="value-desc">Creativity doesn't follow a 9-to-5 schedule. That's why we're here 24 hours a day, ready when inspiration strikes.</p></div>
+    </div>
+  </section>
+
+  <footer>
+    <div class="footer-inner">
+      <div class="footer-bottom">
+        <p>© 2025 High Frequency Studio · 90 Forrest St, Jersey City, NJ · (551) 233-8856</p>
+        <p>Where Sound Becomes Art · Founded by Carl Martin</p>
+      </div>
+    </div>
+  </footer>
+</div>
+
+<!-- ════════════ PAGE: CONTACT ════════════ -->
+<div class="page" id="page-contact">
+  <section class="contact-hero">
+    <div class="contact-hero-bg">
+      <img src="https://images.unsplash.com/photo-1593078166039-c9878df5c520?w=1400&q=80" alt="Studio" onerror="this.style.background='#060B18'">
+    </div>
+    <div class="contact-hero-content">
+      <h1>Ready to Get Started?</h1>
+      <p>Book your session at High Frequency Studio. We're open 24 hours and ready to bring your music to life.</p>
+    </div>
+  </section>
+
+  <section class="contact-section">
+    <div class="contact-inner">
+      <div class="contact-info">
+        <h3>Get in Touch</h3>
+        <p>Reach out by phone, stop by the studio, or fill out the form. We typically respond within a few hours.</p>
+        <div class="contact-row"><div class="contact-row-icon">📞</div><div class="contact-row-text"><div class="label">Phone</div><div class="val">(551) 233-8856</div></div></div>
+        <div class="contact-row"><div class="contact-row-icon">📍</div><div class="contact-row-text"><div class="label">Address</div><div class="val">90 Forrest St, Jersey City, NJ 07304</div></div></div>
+        <div class="contact-row"><div class="contact-row-icon">🕐</div><div class="contact-row-text"><div class="label">Hours</div><div class="val">Open 24 Hours, 7 Days a Week</div></div></div>
+        <div class="contact-row"><div class="contact-row-icon">📸</div><div class="contact-row-text"><div class="label">Instagram</div><div class="val">@highfrequencystudio</div></div></div>
+        <div class="contact-row"><div class="contact-row-icon">👍</div><div class="contact-row-text"><div class="label">Facebook</div><div class="val">/highfrequencystudio</div></div></div>
+        <h4 style="font-size:15px;font-weight:700;color:var(--ink);margin-top:28px;margin-bottom:16px;">Studio Hours</h4>
+        <div class="hours-grid">
+          <div class="hour-row"><span class="day">Mon – Fri</span><span class="time">24 Hours</span></div>
+          <div class="hour-row"><span class="day">Saturday</span><span class="time">24 Hours</span></div>
+          <div class="hour-row"><span class="day">Sunday</span><span class="time">24 Hours</span></div>
+          <div class="hour-row"><span class="day">Holidays</span><span class="time">24 Hours</span></div>
+        </div>
+      </div>
+      <div class="contact-form-wrap">
+        <h3>Book Your Session</h3>
+        <div class="form-row">
+          <div class="form-group"><label>First Name</label><input type="text" placeholder="Your first name"></div>
+          <div class="form-group"><label>Last Name</label><input type="text" placeholder="Your last name"></div>
+        </div>
+        <div class="form-group"><label>Email Address</label><input type="email" placeholder="your@email.com"></div>
+        <div class="form-group"><label>Phone Number</label><input type="tel" placeholder="(555) 000-0000"></div>
+        <div class="form-group"><label>Service Needed</label>
+          <select>
+            <option>Recording Session</option>
+            <option>Mixing</option>
+            <option>Mastering</option>
+            <option>Music Production</option>
+            <option>Beat Production</option>
+            <option>Multiple Services</option>
+          </select>
+        </div>
+        <div class="form-group"><label>Preferred Date & Time</label><input type="text" placeholder="e.g. Any weekend evening"></div>
+        <div class="form-group"><label>Tell Us About Your Project</label><textarea placeholder="Genre, number of tracks, what stage you're at, any reference artists..."></textarea></div>
+        <button class="btn-primary" style="width:100%;justify-content:center;font-size:15px;padding:16px;">Send My Booking Request →</button>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <div class="footer-inner">
+      <div class="footer-grid">
+        <div class="footer-brand">
+          <div class="logo-wrap">
+            <div style="width:42px;height:42px;background:var(--primary);border-radius:10px;display:flex;align-items:center;justify-content:center;font-weight:800;color:#fff;font-size:14px;">HF</div>
+            <div class="nav-logo-text"><div class="name" style="color:#fff;">High Frequency Studio</div><div class="sub">Recording &amp; Production</div></div>
+          </div>
+          <p>Jersey City's premier recording sanctuary. Open 24 hours — where sound becomes art.</p>
+          <div class="footer-social">
+            <a class="social-btn" href="https://www.instagram.com/highfrequencystudio/" target="_blank">📸</a>
+            <a class="social-btn" href="https://www.facebook.com/highfrequencystudio" target="_blank">👍</a>
+          </div>
+        </div>
+        <div class="footer-col"><h4>Services</h4><ul><li><a href="#" onclick="go('services');return false;">Recording</a></li><li><a href="#" onclick="go('services');return false;">Mixing</a></li><li><a href="#" onclick="go('services');return false;">Mastering</a></li><li><a href="#" onclick="go('services');return false;">Production</a></li></ul></div>
+        <div class="footer-col"><h4>Studio</h4><ul><li><a href="#" onclick="go('about');return false;">About Us</a></li><li><a href="#" onclick="go('work');return false;">Portfolio</a></li><li><a href="#" onclick="go('contact');return false;">Book a Session</a></li></ul></div>
+        <div class="footer-col"><h4>Contact</h4><ul><li><a href="tel:5512338856">(551) 233-8856</a></li><li><a href="#">90 Forrest St</a></li><li><a href="#">Jersey City, NJ 07304</a></li><li><a href="#">Open 24/7</a></li></ul></div>
+      </div>
+      <div class="footer-bottom">
+        <p>© 2025 High Frequency Studio. All rights reserved. Founded by Carl Martin.</p>
+        <p>Where Sound Becomes Art · Jersey City, NJ</p>
+      </div>
+    </div>
+  </footer>
+</div>
+
+<script>
+// ── CURSOR ──
+const dot = document.getElementById('cur-dot');
+const ring = document.getElementById('cur-ring');
+let rx=0,ry=0,mx=0,my=0;
+document.addEventListener('mousemove',e=>{ mx=e.clientX; my=e.clientY; dot.style.left=mx+'px'; dot.style.top=my+'px'; });
+(function animRing(){ rx+=(mx-rx)*.12; ry+=(my-ry)*.12; ring.style.left=rx+'px'; ring.style.top=ry+'px'; requestAnimationFrame(animRing); })();
+document.querySelectorAll('a,button,.svc-card,.work-card,.m-card,.value-card,.tool-card').forEach(el=>{ el.addEventListener('mouseenter',()=>document.body.classList.add('cursor-hover')); el.addEventListener('mouseleave',()=>document.body.classList.remove('cursor-hover')); });
+
+// ── LOADER ──
+const loaderEl = document.getElementById('loader');
+const counter = document.getElementById('loaderCounter');
+const bar = document.getElementById('loaderBar');
+let count = 0;
+const loadInterval = setInterval(()=>{
+  count += Math.floor(Math.random()*4)+2;
+  if(count>=100){ count=100; clearInterval(loadInterval); setTimeout(finishLoader,400); }
+  counter.textContent = count;
+  bar.style.width = count+'%';
+},40);
+function finishLoader(){
+  gsap.to(loaderEl,{opacity:0,duration:.5,onComplete:()=>{ loaderEl.style.display='none'; initHome(); }});
+}
+
+// ── NAV ──
+window.addEventListener('scroll',()=>{ document.getElementById('nav').classList.toggle('scrolled',window.scrollY>60); });
+function toggleMobile(){ document.getElementById('mobileNav').classList.toggle('open'); }
+
+// ── PAGE ROUTING ──
+function go(page){
+  const panels = document.querySelectorAll('.t-panel');
+  gsap.set(panels,{scaleY:0,transformOrigin:'bottom'});
+  gsap.to(panels,{scaleY:1,duration:.26,stagger:.08,ease:'power2.in',onComplete:()=>{
+    document.querySelectorAll('.page').forEach(p=>p.classList.remove('on'));
+    document.getElementById('page-'+page).classList.add('on');
+    window.scrollTo(0,0);
+    document.querySelectorAll('.nav-links a').forEach(a=>{ a.classList.toggle('active',a.dataset.page===page); });
+    gsap.set(panels,{transformOrigin:'top'});
+    gsap.to(panels,{scaleY:0,duration:.26,stagger:.08,ease:'power2.out',delay:.05});
+    if(page==='home') initHome();
+    if(page==='about') initAbout();
+    if(page==='work') initWork();
+  }});
+}
+
+// ── HOME INIT ──
+function initHome(){
+  gsap.set('#heroEye',{opacity:0,x:-30});
+  gsap.set('.hero-headline .line span',{y:'100%',opacity:0});
+  gsap.set('#heroSub',{opacity:0,y:20});
+  gsap.set('#heroCtas',{opacity:0,y:20});
+  gsap.set('.badge',{opacity:0,y:20});
+  gsap.set('#scrollInd',{opacity:0});
+  gsap.set('#hCard1',{opacity:0,y:30,scale:.96});
+  gsap.set('#hCard2',{opacity:0,y:30,scale:.96});
+  gsap.set('#hCard3',{opacity:0,y:30,scale:.96});
+
+  const tl = gsap.timeline({delay:.1});
+  tl.to('#heroEye',{opacity:1,x:0,duration:.5,ease:'back.out(2)'})
+    .to('.hero-headline .line span',{y:0,opacity:1,duration:.55,stagger:.1,ease:'power3.out'},.1)
+    .to('#heroSub',{opacity:1,y:0,duration:.5},.55)
+    .to('#heroCtas',{opacity:1,y:0,duration:.5},.65)
+    .to('.badge',{opacity:1,y:0,duration:.4,stagger:.1},.75)
+    .to('#scrollInd',{opacity:1,duration:.4},.9)
+    .to('#hCard1',{opacity:1,y:0,scale:1,duration:.6,ease:'power3.out'},.3)
+    .to('#hCard2',{opacity:1,y:0,scale:1,duration:.6,ease:'power3.out'},.45)
+    .to('#hCard3',{opacity:1,y:0,scale:1,duration:.6,ease:'power3.out'},.6);
+
+  setTimeout(()=>{
+    gsap.registerPlugin(ScrollTrigger);
+    // About strip
+    gsap.utils.toArray('.about-stat,.about-photo-wrap,.about-headline,.about-body').forEach((el,i)=>{
+      gsap.from(el,{y:40,opacity:0,duration:.7,ease:'power3.out',scrollTrigger:{trigger:el,start:'top 88%',once:true},delay:i*0.07});
+    });
+    // Service cards
+    gsap.utils.toArray('.svc-card').forEach((el,i)=>{
+      gsap.from(el,{y:50,opacity:0,duration:.7,ease:'power3.out',scrollTrigger:{trigger:el,start:'top 88%',once:true},delay:i*0.08});
+    });
+    // Number boxes
+    gsap.utils.toArray('.num-box').forEach((el,i)=>{
+      gsap.from(el,{y:30,opacity:0,duration:.6,ease:'power3.out',scrollTrigger:{trigger:el,start:'top 88%',once:true},delay:i*0.1});
+    });
+    // Count up
+    gsap.utils.toArray('.cnum').forEach(el=>{
+      const target = parseInt(el.dataset.target)||0;
+      ScrollTrigger.create({trigger:el,start:'top 88%',once:true,onEnter:()=>{
+        gsap.to({v:0},{v:target,duration:1.5,ease:'power2.out',onUpdate:function(){ el.textContent=Math.round(this.targets()[0].v); }});
+      }});
+    });
+    // Process steps
+    gsap.utils.toArray('.process-step').forEach((el,i)=>{
+      gsap.from(el,{y:40,opacity:0,duration:.6,ease:'power3.out',scrollTrigger:{trigger:el,start:'top 88%',once:true},delay:i*0.1});
+    });
+    // Work cards
+    gsap.utils.toArray('.work-card').forEach((el,i)=>{
+      gsap.from(el,{y:40,opacity:0,duration:.5,ease:'power3.out',scrollTrigger:{trigger:el,start:'top 88%',once:true},delay:i*0.07});
+    });
+  },100);
+}
+
+// ── ABOUT INIT ──
+function initAbout(){
+  setTimeout(()=>{
+    gsap.registerPlugin(ScrollTrigger);
+    // Skill bars
+    document.querySelectorAll('.skill-bar-fill').forEach(el=>{
+      const target = parseFloat(el.style.getPropertyValue('--target')) || 0.9;
+      ScrollTrigger.create({trigger:el,start:'top 88%',once:true,onEnter:()=>{
+        gsap.to(el,{scaleX:target,duration:1.2,ease:'power3.out',delay:.1});
+      }});
+    });
+    // Tool cards
+    gsap.utils.toArray('.tool-card').forEach((el,i)=>{
+      gsap.from(el,{y:30,opacity:0,duration:.5,ease:'power3.out',scrollTrigger:{trigger:el,start:'top 88%',once:true},delay:i*0.07});
+    });
+    // Value cards
+    gsap.utils.toArray('.value-card').forEach((el,i)=>{
+      gsap.from(el,{y:40,opacity:0,duration:.6,ease:'power3.out',scrollTrigger:{trigger:el,start:'top 88%',once:true},delay:i*0.1});
+    });
+    gsap.utils.toArray('.contact-row,.about-page-hero h1,.founder-content p,.founder-content h2').forEach(el=>{
+      gsap.from(el,{y:25,opacity:0,duration:.6,scrollTrigger:{trigger:el,start:'top 90%',once:true}});
+    });
+  },100);
+}
+
+// ── WORK INIT ──
+function initWork(){
+  setTimeout(()=>{
+    gsap.utils.toArray('.m-card').forEach((el,i)=>{
+      gsap.from(el,{y:40,opacity:0,duration:.6,ease:'power3.out',scrollTrigger:{trigger:el,start:'top 90%',once:true},delay:i*0.06});
+    });
+  },100);
+}
+
+// ── TESTIMONIALS ──
+let testiIdx=0,testiTimer;
+function setTesti(i){
+  document.querySelectorAll('.testi-slide').forEach((s,j)=>s.classList.toggle('active',j===i));
+  document.querySelectorAll('.testi-dot').forEach((d,j)=>d.classList.toggle('active',j===i));
+  testiIdx=i; resetTestiTimer();
+}
+function resetTestiTimer(){ clearInterval(testiTimer); testiTimer=setInterval(()=>setTesti((testiIdx+1)%3),5500); }
+resetTestiTimer();
+
+// ── DRAG SCROLL ──
+(function(){
+  const el = document.getElementById('workScroll');
+  if(!el) return;
+  let isDown=false,startX,scrollLeft;
+  el.addEventListener('mousedown',e=>{ isDown=true; el.classList.add('dragging'); startX=e.pageX-el.offsetLeft; scrollLeft=el.scrollLeft; });
+  el.addEventListener('mouseleave',()=>{ isDown=false; el.classList.remove('dragging'); });
+  el.addEventListener('mouseup',()=>{ isDown=false; el.classList.remove('dragging'); });
+  el.addEventListener('mousemove',e=>{ if(!isDown) return; e.preventDefault(); const x=e.pageX-el.offsetLeft; el.scrollLeft=scrollLeft-(x-startX)*1.5; });
+})();
+
+// ── PORTFOLIO FILTER ──
+function filterWork(btn,cat){
+  document.querySelectorAll('.filter-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  document.querySelectorAll('.m-card').forEach(card=>{
+    const show = cat==='all'||card.dataset.cat===cat;
+    gsap.to(card,{opacity:show?1:0,scale:show?1:.95,duration:.3,onComplete:()=>{ card.style.display=show?'':'none'; }});
+    if(show) card.style.display='';
+  });
+}
+
+// ── INIT ──
+document.addEventListener('DOMContentLoaded',()=>{ /* loader handles init */ });
+</script>
+</body>
+</html>
